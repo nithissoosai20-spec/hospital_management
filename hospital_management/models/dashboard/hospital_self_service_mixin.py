@@ -21,6 +21,15 @@ class HospitalStaffSelfServiceMixin(models.AbstractModel):
         compute='_compute_self_service',
         string='Check-in Time'
     )
+    my_leave_state = fields.Selection(
+        [('none', 'None'), ('confirm', 'To Approve'), ('validate1', 'Second Approval'), ('validate', 'Approved'), ('refuse', 'Refused')],
+        compute='_compute_self_service',
+        string='Latest Leave State'
+    )
+    my_leave_status_text = fields.Char(
+        compute='_compute_self_service',
+        string='Leave Status'
+    )
 
     def _compute_self_service(self):
         for rec in self:
@@ -41,9 +50,27 @@ class HospitalStaffSelfServiceMixin(models.AbstractModel):
                         rec.my_check_in_time = str(utc_dt)[11:16]
                 else:
                     rec.my_check_in_time = False
+
+                last_leave = self.env['hr.leave'].sudo().search([
+                    ('employee_id', '=', emp.id)
+                ], order='id desc', limit=1)
+                if last_leave:
+                    rec.my_leave_state = last_leave.state if last_leave.state in ('confirm', 'validate1', 'validate', 'refuse') else 'none'
+                    state_labels = {
+                        'confirm': 'To Approve',
+                        'validate1': 'Second Approval',
+                        'validate': 'Approved',
+                        'refuse': 'Refused',
+                    }
+                    rec.my_leave_status_text = f"Leave: {state_labels.get(last_leave.state, last_leave.state)}"
+                else:
+                    rec.my_leave_state = 'none'
+                    rec.my_leave_status_text = False
             else:
                 rec.my_attendance_state = 'checked_out'
                 rec.my_check_in_time = False
+                rec.my_leave_state = 'none'
+                rec.my_leave_status_text = False
 
     def action_toggle_attendance(self):
         emp = self.env['hr.employee'].sudo().search([('user_id', '=', self.env.user.id)], limit=1)
@@ -55,14 +82,21 @@ class HospitalStaffSelfServiceMixin(models.AbstractModel):
 
         status_text = "Checked In" if now_checked_in else "Checked Out"
         msg_type = 'success' if now_checked_in else 'warning'
+        user_tz = self.env.user.tz or 'Asia/Kolkata'
+        try:
+            local_dt = pytz.utc.localize(fields.Datetime.now()).astimezone(pytz.timezone(user_tz))
+            time_str = local_dt.strftime("%I:%M %p")
+        except Exception:
+            time_str = fields.Datetime.now().strftime("%I:%M %p")
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
                 'title': f'Attendance: {status_text}',
-                'message': f'You have successfully {status_text.lower()} at {fields.Datetime.now().strftime("%I:%M %p")}.',
+                'message': f'You have successfully {status_text.lower()} at {time_str}.',
                 'type': msg_type,
                 'sticky': False,
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
             }
         }
 

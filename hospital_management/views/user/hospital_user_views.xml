@@ -193,13 +193,13 @@
                                                 </div>
                                                 <div class="col-md-6 custom-field-container">
                                                     <label for="department_id" class="custom-label">Department</label>
-                                                    <field name="department_id" class="w-100" domain="[('id', 'in', allowed_department_ids)]" options="{'no_create': True}"/>
+                                                    <field name="department_id" class="w-100" domain="[('id', 'in', allowed_department_ids)]"/>
                                                 </div>
                                             </div>
                                             <div class="row g-2">
                                                 <div class="col-md-6 custom-field-container">
                                                     <label for="designation_id" class="custom-label">Designation</label>
-                                                    <field name="designation_id" class="w-100" domain="[('department_id', '=', department_id)]" options="{'no_create': True}"/>
+                                                    <field name="designation_id" class="w-100" domain="[('department_id', '=', department_id)]"/>
                                                 </div>
                                                 <div class="col-md-6 custom-field-container">
                                                     <label for="reporting_to_id" class="custom-label">Reporting To</label>
@@ -423,6 +423,35 @@
 
 
     <!-- ALL USERS                                          -->
+
+    <record id="view_hospital_department_form_simple" model="ir.ui.view">
+        <field name="name">hospital.department.form.simple</field>
+        <field name="model">hospital.department</field>
+        <field name="arch" type="xml">
+            <form string="Department">
+                <sheet>
+                    <group>
+                        <field name="name" string="Department"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_designation_form_simple" model="ir.ui.view">
+        <field name="name">hospital.designation.form.simple</field>
+        <field name="model">hospital.designation</field>
+        <field name="arch" type="xml">
+            <form string="Designation">
+                <sheet>
+                    <group>
+                        <field name="name" string="Designation"/>
+                        <field name="department_id" string="Department"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
 
     <record id="action_hospital_users" model="ir.actions.act_window">
 

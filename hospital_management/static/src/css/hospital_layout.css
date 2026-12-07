@@ -1446,6 +1446,7 @@ span.has-border {
 }
 
 /* Fix Apply for Leave (hr.leave) date range overlapping with hours/days label */
+.modal .o_field_widget[name="request_date_from"],
 .modal .o_field_daterange,
 .o_form_view .o_field_daterange {
     display: inline-flex !important;
@@ -1453,8 +1454,10 @@ span.has-border {
     flex-wrap: nowrap !important;
     gap: 6px !important;
     width: auto !important;
+    min-width: 245px !important;
     max-width: none !important;
-    margin-right: 12px !important;
+    flex: 0 0 auto !important;
+    margin-right: 16px !important;
 }
 
 .modal .o_field_daterange input.o_input,
@@ -1462,6 +1465,18 @@ span.has-border {
     width: 105px !important;
     min-width: 105px !important;
     flex: 0 0 auto !important;
+}
+
+/* Hide Kanban view switcher option */
+.o_cp_switch_buttons button.o_switch_view.o_kanban,
+.o_cp_switch_buttons {
+    display: none !important;
+}
+
+/* Hide right-side chatter box on forms */
+.o-mail-Form-chatter,
+.oe_chatter {
+    display: none !important;
 }
 
 

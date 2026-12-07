@@ -130,6 +130,7 @@
         'views/dashboard/hospital_pharmacy_dashboard_form.xml',
         'views/dashboard/hospital_doctor_dashboard.xml',
         'views/dashboard/hospital_hr_dashboard_views.xml',
+        'views/dashboard/hospital_hr_expense_views.xml',
         'views/emergency/hospital_emergency_treatment_views.xml',
         'views/emergency/hospital_ip_promotion_views.xml',
         'views/emergency/hospital_discharge_summary_views.xml',

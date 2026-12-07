@@ -329,7 +329,8 @@ class HospitalUser(models.Model):
     def _compute_allowed_departments(self):
         for record in self:
             if record.role_id:
-                record.allowed_department_ids = record.role_id.department_ids
+                unassigned = self.env['hospital.department'].search([('role_ids', '=', False)])
+                record.allowed_department_ids = record.role_id.department_ids | unassigned
             else:
                 record.allowed_department_ids = False
 

@@ -31,6 +31,12 @@ export class HospitalUserFormController extends FormController {
             const input = fieldWidget.querySelector('input');
             if (!input) return;
 
+            input.setAttribute('autocomplete', 'new-password');
+            if (fieldName === 'password_confirm') {
+                input.setAttribute('data-lpignore', 'true');
+                input.setAttribute('name', 'reenter_pwd_' + Date.now());
+            }
+
             if (fieldWidget.querySelector('.password-toggle-btn')) return;
 
             fieldWidget.style.position = 'relative';
