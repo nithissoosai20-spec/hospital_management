@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- DISCHARGE SUMMARY FORM VIEW -->
+    <record id="view_hospital_discharge_summary_form" model="ir.ui.view">
+        <field name="name">hospital.discharge.summary.form</field>
+        <field name="model">hospital.discharge.summary</field>
+        <field name="arch" type="xml">
+            <form string="Discharge Summary">
+                <sheet>
+                    <div class="oe_title" style="margin-bottom: 10px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 15px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <span class="badge bg-primary fs-6 px-3 py-1 fw-bold">
+                                    <field name="name" readonly="1"/>
+                                </span>
+                                <span class="badge bg-info fs-6 px-3 py-1">
+                                    <field name="state" readonly="1"/>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" style="margin-top: 8px !important;">
+                        <div class="col-md-4">
+                            <h5 class="fw-bold mb-2" style="color: #29398f; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #e5e7eb; padding-bottom: 4px;">
+                                Patient Details
+                            </h5>
+                            <group>
+                                <field name="emergency_id" readonly="1"/>
+                                <field name="patient_name"/>
+                                <field name="age"/>
+                                <field name="gender"/>
+                                <field name="phone"/>
+                                <field name="admission_date" readonly="1"/>
+                                <field name="discharge_date"/>
+                            </group>
+                        </div>
+
+                        <div class="col-md-4">
+                            <h5 class="fw-bold mb-2" style="color: #29398f; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #e5e7eb; padding-bottom: 4px;">
+                                Clinical &amp; Treatment Summary
+                            </h5>
+                            <group>
+                                <field name="doctor_id" options="{'no_create': True}"/>
+                                <field name="chief_complaint" placeholder="Chief complaint..."/>
+                                <field name="diagnosis" placeholder="Final diagnosis..."/>
+                                <field name="treatment_given" placeholder="Treatment &amp; procedures given..."/>
+                            </group>
+                        </div>
+
+                        <div class="col-md-4">
+                            <h5 class="fw-bold mb-2" style="color: #29398f; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #e5e7eb; padding-bottom: 4px;">
+                                Discharge &amp; Follow-up
+                            </h5>
+                            <group>
+                                <field name="condition_at_discharge"/>
+                                <field name="medications_on_discharge" placeholder="Medications prescribed on discharge..."/>
+                                <field name="follow_up_date"/>
+                                <field name="follow_up_instructions" placeholder="Advice &amp; follow-up instructions..."/>
+                            </group>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3 mb-2 pb-2" style="width: 100%;">
+                        <div>
+                            <button name="action_close" string="Close" type="object" class="btn btn-danger" style="font-weight: bold;"/>
+                        </div>
+                        <div>
+                            <button name="action_complete_discharge" string="Complete Discharge" type="object" class="btn btn-success" invisible="state == 'completed'" style="font-weight: bold;"/>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

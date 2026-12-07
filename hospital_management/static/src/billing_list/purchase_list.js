@@ -126,12 +126,12 @@ function makePurchaseListController(newActionXmlid, existingActionXmlid, hideNew
 
         async _newRecord(xmlId) {
             const id = await resolveActionId(xmlId);
-            if (id) window.location.href = `/odoo/action-${id}/new`;
+            if (id) window.location.href = `/rialkg/action-${id}/new`;
         }
 
         async _go(xmlId) {
             const id = await resolveActionId(xmlId);
-            if (id) window.location.href = `/odoo/action-${id}`;
+            if (id) window.location.href = `/rialkg/action-${id}`;
         }
     }
     return PurchaseListController;

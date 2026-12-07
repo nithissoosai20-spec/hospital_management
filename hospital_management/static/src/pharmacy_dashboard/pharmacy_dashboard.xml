@@ -63,7 +63,7 @@
     <!-- PHARMACY BILLING -->
 
     <t t-name="hospital_management.PharmacyBilling">
-<div class="o_pharmacy_billing" style="padding:10px 15px; background:white; min-height:calc(100vh - 60px); font-family:sans-serif; font-size:11px; color:#1e293b; display:flex; flex-direction:column;">
+<div class="o_pharmacy_billing" style="padding:10px 15px; background:white; height:100%; min-height:0; box-sizing:border-box; font-family:sans-serif; font-size:11px; color:#1e293b; display:flex; flex-direction:column; overflow-y:auto;">
     
     <!-- SECTION 1: Patient / Customer Details -->
     <div style="margin-bottom:4px;">

@@ -26,8 +26,7 @@ class HospitalEmergencyTreatment(models.Model):
     # ---------------------------------------------------------
     patient_id = fields.Many2one(
         'hospital.patient',
-        string='Existing Patient',
-        help='Optional: Link to an existing registered hospital patient'
+        string='Existing Patient'
     )
     patient_name = fields.Char(
         string='Patient Name',
@@ -61,12 +60,22 @@ class HospitalEmergencyTreatment(models.Model):
     # ADMISSION ENTRY SOURCES (From Mentor Chart)
     # ---------------------------------------------------------
     entry_source = fields.Selection([
-        ('op', 'OP (Out-Patient)'),
         ('referred_doctor', 'Referred by Doctor'),
         ('emergency', 'Emergency'),
         ('direct', 'Direct'),
         ('other_hospital', 'Other Hospital')
     ], string='Admission Entry Source', default='emergency', tracking=True)
+
+    accident_type = fields.Selection([
+        ('road', 'Road'),
+        ('natural', 'Natural'),
+        ('home', 'Home')
+    ], string='Accident Type', default='road', tracking=True)
+
+    transport_mode = fields.Selection([
+        ('own_vehicle', 'Own Vehicle'),
+        ('ambulance', 'Ambulance')
+    ], string='Mode of Arrival', default='ambulance', tracking=True)
 
     # Attender / Guardian Details
     attender_name = fields.Char(
@@ -150,7 +159,8 @@ class HospitalEmergencyTreatment(models.Model):
     # ---------------------------------------------------------
     state = fields.Selection([
         ('pre_admission', 'Pre-Admission'),
-        ('observation', 'Under Observation'),
+        ('observation', 'Observatory'),
+        ('emergency', 'Emergency'),
         ('admitted', 'Admitted to IP'),
         ('discharged', 'Discharged / Complete'),
         ('transferred', 'Transferred Out')
@@ -182,12 +192,55 @@ class HospitalEmergencyTreatment(models.Model):
     # ---------------------------------------------------------
     # CRUD OVERRIDES
     # ---------------------------------------------------------
+    def _fill_patient_vals(self, vals):
+        if vals.get('patient_id'):
+            patient = self.env['hospital.patient'].browse(vals['patient_id'])
+            if patient.exists():
+                if not vals.get('patient_name'):
+                    vals['patient_name'] = patient.name
+                if not vals.get('age') and patient.age:
+                    vals['age'] = patient.age
+                if not vals.get('gender') and patient.gender:
+                    vals['gender'] = patient.gender
+                if not vals.get('phone') and patient.phone:
+                    vals['phone'] = patient.phone
+
+    def _sync_ip_promotion(self):
+        IpPromotion = self.env['hospital.ip.promotion'].sudo()
+        for rec in self:
+            if rec.state == 'admitted':
+                vals = {
+                    'patient_id': rec.patient_id.id if rec.patient_id else False,
+                    'patient_name': rec.patient_name or (rec.patient_id.name if rec.patient_id else _('Unknown')),
+                    'age': rec.age,
+                    'gender': rec.gender or 'male',
+                    'phone': rec.phone,
+                    'notes': rec.treatment_notes or rec.chief_complaint or False,
+                }
+                existing = IpPromotion.search([('emergency_id', '=', rec.id)], limit=1)
+                if existing:
+                    existing.write(vals)
+                else:
+                    vals.update({'emergency_id': rec.id, 'state': 'draft'})
+                    IpPromotion.create(vals)
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
             if not vals.get('name') or vals['name'] == _('New'):
                 vals['name'] = self.env['ir.sequence'].next_by_code('hospital.emergency.treatment') or _('New')
-        return super().create(vals_list)
+            self._fill_patient_vals(vals)
+        records = super().create(vals_list)
+        records._sync_ip_promotion()
+        return records
+
+    def write(self, vals):
+        vals = dict(vals)
+        self._fill_patient_vals(vals)
+        res = super().write(vals)
+        if any(k in vals for k in ('state', 'patient_id', 'patient_name', 'age', 'gender', 'phone', 'treatment_notes', 'chief_complaint')):
+            self._sync_ip_promotion()
+        return res
 
     # ---------------------------------------------------------
     # WORKFLOW & FORM ACTIONS
@@ -203,7 +256,7 @@ class HospitalEmergencyTreatment(models.Model):
             'tag': 'display_notification',
             'params': {
                 'title': _('Saved'),
-                'message': _('Emergency Treatment record %s saved successfully.') % (self.name or ''),
+                'message': _('Pre Admission record %s saved successfully.') % (self.name or ''),
                 'type': 'success',
                 'sticky': False,
                 'next': action,
@@ -256,3 +309,30 @@ class HospitalEmergencyTreatment(models.Model):
 
     def action_reset_pre_admission(self):
         self.write({'state': 'pre_admission'})
+
+    def action_open_discharge_summary(self):
+        self.ensure_one()
+        if not self.patient_name or not self.patient_name.strip():
+            raise ValidationError(_("Please enter Patient Name before opening Discharge Summary."))
+        Discharge = self.env['hospital.discharge.summary'].sudo()
+        summary = Discharge.search([('emergency_id', '=', self.id)], limit=1)
+        if not summary:
+            summary = Discharge.create({
+                'emergency_id': self.id,
+                'patient_id': self.patient_id.id if self.patient_id else False,
+                'patient_name': self.patient_name,
+                'age': self.age,
+                'gender': self.gender or 'male',
+                'phone': self.phone,
+                'admission_date': self.admission_date,
+                'chief_complaint': self.chief_complaint,
+                'treatment_given': self.treatment_notes,
+            })
+        return {
+            'name': _('Discharge Summary'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'hospital.discharge.summary',
+            'res_id': summary.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }

@@ -139,15 +139,45 @@
         groups="hospital_management.group_hospital_super_admin,hospital_management.group_hospital_receptionist"
     />
 
-    <!-- EMERGENCY TREATMENT -->
+    <!-- PRE ADMISSION -->
     <!-- RECEPTIONIST + ADMIN + SUPER ADMIN + EMERGENCY WARD -->
     <menuitem
         id="menu_hospital_emergency_treatment"
-        name="Emergency Treatment"
+        name="Pre Admission"
         parent="menu_hospital_management"
         action="action_hospital_emergency_treatment"
         sequence="45"
         groups="hospital_management.group_hospital_receptionist,hospital_management.group_hospital_admin,hospital_management.group_hospital_super_admin,hospital_management.group_hospital_emergency_ward"
+    />
+
+    <!-- OBSERVATORY -->
+    <menuitem
+        id="menu_hospital_observatory"
+        name="Observatory"
+        parent="menu_hospital_management"
+        action="action_hospital_observatory"
+        sequence="46"
+        groups="hospital_management.group_hospital_receptionist,hospital_management.group_hospital_admin,hospital_management.group_hospital_super_admin,hospital_management.group_hospital_doctor,hospital_management.group_hospital_emergency_ward"
+    />
+
+    <!-- IP PROMOTION -->
+    <menuitem
+        id="menu_hospital_ip_promotion"
+        name="IP Promotion"
+        parent="menu_hospital_management"
+        action="action_hospital_ip_promotion"
+        sequence="47"
+        groups="hospital_management.group_hospital_receptionist,hospital_management.group_hospital_admin,hospital_management.group_hospital_super_admin,hospital_management.group_hospital_doctor,hospital_management.group_hospital_emergency_ward"
+    />
+
+    <!-- EMERGENCY -->
+    <menuitem
+        id="menu_hospital_emergency_cases"
+        name="Emergency"
+        parent="menu_hospital_management"
+        action="action_hospital_emergency_cases"
+        sequence="48"
+        groups="hospital_management.group_hospital_receptionist,hospital_management.group_hospital_admin,hospital_management.group_hospital_super_admin,hospital_management.group_hospital_doctor,hospital_management.group_hospital_emergency_ward"
     />
 
 

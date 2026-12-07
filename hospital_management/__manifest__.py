@@ -18,6 +18,7 @@
 
     'assets': {
         'web.assets_backend': [
+            'hospital_management/static/src/js/rialkg_router_patch.js',
             'hospital_management/static/src/css/reception_dashboard.css',
             'hospital_management/static/src/css/admin_dashboard.css',
             'hospital_management/static/src/css/hide_systray.css',
@@ -130,6 +131,8 @@
         'views/dashboard/hospital_doctor_dashboard.xml',
         'views/dashboard/hospital_hr_dashboard_views.xml',
         'views/emergency/hospital_emergency_treatment_views.xml',
+        'views/emergency/hospital_ip_promotion_views.xml',
+        'views/emergency/hospital_discharge_summary_views.xml',
 
         'views/login/hospital_login.xml',
         'views/login/hospital_web_login.xml',

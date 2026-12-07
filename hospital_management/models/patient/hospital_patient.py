@@ -5,6 +5,7 @@ class HospitalPatient(models.Model):
     _name = 'hospital.patient'
     _description = 'Hospital Patient'
     _order = 'id desc'
+    _rec_names_search = ['name', 'patient_id', 'phone']
 
     name = fields.Char(
         string='Full Name',

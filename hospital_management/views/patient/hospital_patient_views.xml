@@ -30,6 +30,7 @@
                     
                     
                     <style>
+                        .o_content:has(.pro-patient-dashboard),
                         .o_form_view:has(.pro-patient-dashboard),
                         .o_form_view:has(.pro-patient-dashboard) .o_form_sheet_bg,
                         .o_form_view:has(.pro-patient-dashboard) .o_form_sheet {
@@ -48,18 +49,20 @@
                         .pro-patient-dashboard {
                             display: flex;
                             flex-direction: column;
-                            gap: 15px;
-                            padding: 15px;
-                            height: calc(100vh - 80px);
+                            gap: 8px;
+                            padding: 8px 14px;
+                            height: 100%;
+                            max-height: 100%;
+                            overflow: hidden;
                             box-sizing: border-box;
                             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
                         }
 
                         .pro-card {
                             background: #ffffff;
-                            border-radius: 12px;
-                            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-                            padding: 20px;
+                            border-radius: 10px;
+                            box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.08);
+                            padding: 10px 14px;
                             border: 1px solid #e2e8f0;
                             display: flex;
                             flex-direction: column;
@@ -67,32 +70,32 @@
 
                         .pro-row {
                             display: flex;
-                            gap: 15px;
+                            gap: 12px;
                         }
 
                         .pro-title {
-                            font-size: 14px;
+                            font-size: 13px;
                             font-weight: 700;
                             color: #334155;
-                            margin-bottom: 15px;
+                            margin-bottom: 8px;
                             display: flex;
                             align-items: center;
                             gap: 8px;
                             text-transform: uppercase;
                             letter-spacing: 0.5px;
                             border-bottom: 2px solid #f1f5f9;
-                            padding-bottom: 8px;
+                            padding-bottom: 5px;
                         }
 
                         .pt-header-pro {
                             display: flex;
                             justify-content: space-between;
                             align-items: center;
-                            margin-bottom: 15px;
+                            margin-bottom: 8px;
                         }
 
                         .pt-name-pro span, .pt-name-pro input {
-                            font-size: 24px !important;
+                            font-size: 20px !important;
                             font-weight: 800 !important;
                             color: #0f172a !important;
                             margin: 0;
@@ -101,17 +104,17 @@
                         .pt-badge-pro {
                             background: #eff6ff;
                             color: #2563eb;
-                            padding: 6px 12px;
+                            padding: 4px 10px;
                             border-radius: 20px;
                             font-weight: 700;
-                            font-size: 14px;
+                            font-size: 13px;
                             border: 1px solid #bfdbfe;
                         }
 
                         .pro-grid-4 {
                             display: grid;
                             grid-template-columns: repeat(4, 1fr);
-                            gap: 12px;
+                            gap: 10px;
                         }
 
                         .pro-field label {
@@ -119,12 +122,12 @@
                             color: #64748b;
                             font-weight: 600;
                             text-transform: uppercase;
-                            margin-bottom: 4px;
+                            margin-bottom: 2px;
                             display: block;
                         }
 
                         .pro-field .o_field_widget {
-                            font-size: 14px;
+                            font-size: 13px;
                             color: #1e293b;
                             font-weight: 500;
                             width: 100%;
@@ -134,13 +137,14 @@
                             background: #f8fafc;
                             border: 1px solid #cbd5e1;
                             border-radius: 6px;
-                            padding: 8px 12px;
+                            padding: 6px 10px;
                         }
 
                         .pro-actions {
                             display: flex;
                             justify-content: space-between;
                             align-items: center;
+                            flex-shrink: 0;
                         }
                         
                         .pro-actions-left {
@@ -149,15 +153,15 @@
                         }
 
                         .btn-pro {
-                            padding: 10px 20px;
+                            padding: 7px 14px;
                             border-radius: 8px;
                             font-weight: 600;
-                            font-size: 14px;
+                            font-size: 13px;
                             border: none;
                             cursor: pointer;
                             display: flex;
                             align-items: center;
-                            gap: 8px;
+                            gap: 6px;
                             transition: all 0.2s;
                             color: white;
                         }
@@ -172,11 +176,11 @@
                             background: #f8fafc;
                             border: 1px solid #e2e8f0;
                             border-radius: 8px;
-                            padding: 12px;
+                            padding: 8px;
                             width: 100%;
-                            height: 100px;
+                            height: 68px;
                             resize: none;
-                            font-size: 14px;
+                            font-size: 13px;
                             color: #334155;
                         }
                         
@@ -185,10 +189,12 @@
                             min-height: 0;
                             display: flex;
                             flex-direction: column;
+                            overflow: hidden;
                         }
                         
                         .pro-list-container .o_field_widget {
-                            height: 100%;
+                            flex: 1;
+                            min-height: 0;
                             overflow: auto;
                             border: 1px solid #e2e8f0;
                             border-radius: 8px;
@@ -253,24 +259,11 @@
                         </div>
 
                         
-                        <div class="pro-actions">
-                            <div class="pro-actions-left">
-                                <button name="action_prescribe_medicine" string="Prescribe Medicines" type="object" class="btn-pro btn-meds" icon="fa-medkit" groups="hospital_management.group_hospital_doctor" />
-                                <button name="action_prescribe_lab_test" string="Prescribe Lab Tests" type="object" class="btn-pro btn-labs" icon="fa-flask" groups="hospital_management.group_hospital_doctor" />
-                                <button name="action_view_appointments" string="Appointment History" type="object" class="btn-pro btn-hist" icon="fa-history" />
-                            </div>
-                            <div style="display: flex; gap: 10px;">
-                                <button name="action_complete_doctor_appointment" string="Mark as Completed" type="object" class="btn-pro btn-done" icon="fa-check" groups="hospital_management.group_hospital_doctor" />
-                                <button name="action_close_patient" string="Close" type="object" class="btn btn-secondary" style="font-weight: bold; background-color: #6c757d; color: white;" icon="fa-times" />
-                            </div>
-                        </div>
-
-                        
                         <div class="pro-row" style="flex: 1; min-height: 0;">
                             
                             
-                            <div class="pro-card pro-list-container" style="flex: 1; margin: 0; padding: 15px; max-height: 300px; overflow-y: auto; overflow-x: hidden;">
-                                <div class="pro-title" style="margin-bottom: 10px;">💊 Prescribed Medicines</div>
+                            <div class="pro-card pro-list-container" style="flex: 1; margin: 0; padding: 10px 14px;">
+                                <div class="pro-title" style="margin-bottom: 6px;">💊 Prescribed Medicines</div>
                                 <field name="current_prescription_line_ids" readonly="1">
                                     <list no_open="1" create="0" edit="0" delete="0" decoration-info="state == 'draft'" decoration-success="state == 'done'">
                                         <field name="date_prescribed" string="Date" />
@@ -284,14 +277,26 @@
                             </div>
                             
                             
-                            <div class="pro-card pro-list-container" style="flex: 1; margin: 0; padding: 15px; max-height: 300px; overflow-y: auto; overflow-x: hidden;">
-                                <div class="pro-title" style="margin-bottom: 10px;">🧬 Prescribed Lab Tests</div>
+                            <div class="pro-card pro-list-container" style="flex: 1; margin: 0; padding: 10px 14px;">
+                                <div class="pro-title" style="margin-bottom: 6px;">🧬 Prescribed Lab Tests</div>
                                 <field name="current_lab_line_ids" readonly="1">
                                     <list no_open="1" create="0" edit="0" delete="0" decoration-info="state == 'draft'" decoration-success="state == 'done'">
                                         <control /><field name="display_type" column_invisible="1" /><field name="name" widget="section_and_note_text" optional="show" /><field name="appointment_date" string="Date" /><field name="lab_test_id" string="Test" options="{'no_open': True, 'no_create': True}" /><field name="state" string="Status" widget="badge" /><button name="unlink" type="object" icon="fa-trash" /></list>
                                 </field>
                             </div>
                             
+                        </div>
+
+                        <div class="pro-actions">
+                            <div class="pro-actions-left">
+                                <button name="action_prescribe_medicine" string="Prescribe Medicines" type="object" class="btn-pro btn-meds" icon="fa-medkit" groups="hospital_management.group_hospital_doctor" />
+                                <button name="action_prescribe_lab_test" string="Prescribe Lab Tests" type="object" class="btn-pro btn-labs" icon="fa-flask" groups="hospital_management.group_hospital_doctor" />
+                                <button name="action_view_appointments" string="Appointment History" type="object" class="btn-pro btn-hist" icon="fa-history" />
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button name="action_complete_doctor_appointment" string="Mark as Completed" type="object" class="btn-pro btn-done" icon="fa-check" groups="hospital_management.group_hospital_doctor" />
+                                <button name="action_close_patient" string="Close" type="object" class="btn btn-secondary" style="font-weight: bold; background-color: #6c757d; color: white;" icon="fa-times" />
+                            </div>
                         </div>
 
                     </div>

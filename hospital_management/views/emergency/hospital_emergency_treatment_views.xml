@@ -17,7 +17,7 @@
                 <field name="gender" string="Gender"/>
                 <field name="phone" string="Phone"/>
                 <field name="entry_source" widget="badge" string="Entry Source"
-                       decoration-info="entry_source in ['op', 'direct']"
+                       decoration-info="entry_source == 'direct'"
                        decoration-warning="entry_source in ['referred_doctor', 'other_hospital']"
                        decoration-danger="entry_source == 'emergency'"/>
                 <field name="coverage_type" widget="badge" string="Coverage"
@@ -64,6 +64,10 @@
                                     <label for="active" string="Active" style="font-weight: 600; margin-right: 8px; font-size: 14px;"/>
                                     <field name="active" widget="boolean_toggle"/>
                                 </div>
+                                <div class="emg-live-clock-box" style="display: flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; color: #1e3a8a; white-space: nowrap;">
+                                    <i class="fa fa-clock-o"/>
+                                    <span class="emg-live-clock"><field name="admission_date" readonly="1"/></span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -82,7 +86,6 @@
                                 <field name="gender"/>
                                 <field name="phone" placeholder="Contact number"/>
                                 <field name="blood_group" placeholder="e.g. O+, B+, A-..."/>
-                                <field name="admission_date" readonly="1" string="Arrival Date"/>
                             </group>
                         </div>
 
@@ -92,12 +95,13 @@
                                 Admission Entry Source &amp; Attender
                             </h5>
                             <group>
-                                <field name="entry_source" widget="radio"/>
-                                <field name="attender_name" placeholder="Name of attender" invisible="entry_source not in ['emergency', 'direct', 'other_hospital']"/>
+                                <field name="entry_source"/>
+                                <field name="transport_mode" invisible="entry_source != 'other_hospital'" required="entry_source == 'other_hospital'"/>
+                                <field name="attender_name" placeholder="Name of attender" invisible="entry_source not in ['emergency', 'direct', 'other_hospital']" required="entry_source in ['emergency', 'direct', 'other_hospital']"/>
                                 <field name="attender_relation" invisible="entry_source not in ['emergency', 'direct', 'other_hospital']"/>
-                                <field name="attender_phone" placeholder="Attender mobile number" invisible="entry_source not in ['emergency', 'direct', 'other_hospital']"/>
-                                <field name="referring_doctor" placeholder="Dr. Name / Clinic" invisible="entry_source != 'referred_doctor'"/>
-                                <field name="transferring_hospital" placeholder="Hospital name" invisible="entry_source != 'other_hospital'"/>
+                                <field name="attender_phone" placeholder="Attender mobile number" invisible="entry_source not in ['emergency', 'direct', 'other_hospital']" required="entry_source in ['emergency', 'direct', 'other_hospital']"/>
+                                <field name="referring_doctor" placeholder="Dr. Name / Clinic" invisible="entry_source != 'referred_doctor'" required="entry_source == 'referred_doctor'"/>
+                                <field name="transferring_hospital" placeholder="Hospital name" invisible="entry_source != 'other_hospital'" required="entry_source == 'other_hospital'"/>
                                 <field name="referral_notes" placeholder="Referral diagnosis / notes" invisible="entry_source not in ['referred_doctor', 'other_hospital']"/>
                             </group>
                         </div>
@@ -105,15 +109,10 @@
                         <!-- COLUMN 3: CLIENT COVERAGE & CLINICAL -->
                         <div class="col-md-4">
                             <h5 class="fw-bold mb-2" style="color: #29398f; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #e5e7eb; padding-bottom: 4px;">
-                                Client Coverage &amp; Clinical
+                                Clinical &amp; Triage
                             </h5>
                             <group>
-                                <field name="coverage_type"/>
-                                <field name="insurance_provider" placeholder="Insurance / TPA Name" invisible="coverage_type == 'self_pay'"/>
-                                <field name="policy_number" placeholder="Card / Policy No" invisible="coverage_type == 'self_pay'"/>
-                                <field name="mediclaim_number" placeholder="Pre-Auth Reference" invisible="coverage_type == 'self_pay'"/>
-                                <field name="claim_status" invisible="coverage_type == 'self_pay'"/>
-                                <field name="triage_level"/>
+                                <field name="triage_level" class="emg-triage-select"/>
                                 <field name="state" string="Status"/>
                                 <field name="chief_complaint" placeholder="Emergency symptoms / condition..."/>
                                 <field name="treatment_notes" placeholder="Immediate treatment given..."/>
@@ -132,7 +131,8 @@
                                 Clear
                             </a>
                         </div>
-                        <div>
+                        <div style="display: flex; gap: 10px;">
+                            <button name="action_open_discharge_summary" string="Discharge Summary" type="object" class="btn btn-info" invisible="entry_source not in ['referred_doctor', 'direct']" style="font-weight: bold; color: white;"/>
                             <button name="action_save" string="Save" type="object" class="btn btn-primary oe_highlight" style="min-width: 100px; font-weight: bold;"/>
                         </div>
                     </div>
@@ -177,18 +177,36 @@
 
     <!-- WINDOW ACTION -->
     <record id="action_hospital_emergency_treatment" model="ir.actions.act_window">
-        <field name="name">Emergency Treatment</field>
+        <field name="name">Pre Admission</field>
         <field name="res_model">hospital.emergency.treatment</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_hospital_emergency_treatment_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Log a New Emergency Patient / Inpatient Admission
+                Log a New Pre Admission / Inpatient Entry
             </p>
             <p>
-                Record emergency walk-ins, doctor referrals, ambulance arrivals, attender details, and mediclaim / insurance coverage.
+                Record referrals, ambulance arrivals, attender details, and triage status.
             </p>
         </field>
+    </record>
+
+    <record id="action_hospital_observatory" model="ir.actions.act_window">
+        <field name="name">Observatory</field>
+        <field name="res_model">hospital.emergency.treatment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'observation')]</field>
+        <field name="context">{'default_state': 'observation'}</field>
+        <field name="search_view_id" ref="view_hospital_emergency_treatment_search"/>
+    </record>
+
+    <record id="action_hospital_emergency_cases" model="ir.actions.act_window">
+        <field name="name">Emergency</field>
+        <field name="res_model">hospital.emergency.treatment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'emergency')]</field>
+        <field name="context">{'default_state': 'emergency'}</field>
+        <field name="search_view_id" ref="view_hospital_emergency_treatment_search"/>
     </record>
 
 </odoo>

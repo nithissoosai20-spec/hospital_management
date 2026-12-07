@@ -319,7 +319,7 @@ window.addEventListener('click', function(e) {
 
         const match = window.location.href.match(/action-(\d+)/);
         if (match) {
-            window.location.href = '/odoo/action-' + match[1];
+            window.location.href = '/rialkg/action-' + match[1];
         } else {
             window.history.back();
         }
@@ -331,13 +331,13 @@ window.addEventListener('click', async function(e) {
     if (e.target.closest('.btn-custom-close-pinv')) {
         e.preventDefault();
         const existingActionId = await getActionId('hospital_management.action_hospital_pharmacy_purchase_invoice');
-        if (existingActionId) window.location.href = `/odoo/action-${existingActionId}`;
+        if (existingActionId) window.location.href = `/rialkg/action-${existingActionId}`;
         return;
     }
     if (e.target.closest('.btn-custom-close-pay')) {
         e.preventDefault();
         const existingActionId = await getActionId('hospital_management.action_hospital_pharmacy_payment');
-        if (existingActionId) window.location.href = `/odoo/action-${existingActionId}`;
+        if (existingActionId) window.location.href = `/rialkg/action-${existingActionId}`;
         return;
     }
     if (e.target.closest('.btn-custom-clear')) {
@@ -445,7 +445,7 @@ async function _fetchAndNavigate(xmlId) {
         });
         const data = await res.json();
         if (data && data.result && data.result.length > 0) {
-            window.location.href = `/odoo/action-${data.result[0].res_id}`;
+            window.location.href = `/rialkg/action-${data.result[0].res_id}`;
             return;
         }
         console.warn('_fetchAndNavigate: no result for', xmlId, data);
@@ -660,30 +660,30 @@ async function _fetchAndNavigate(xmlId) {
             e.preventDefault();
             e.stopImmediatePropagation();
             if (intentActionId) {
-                window.location.href = '/odoo/action-' + intentActionId;
+                window.location.href = '/rialkg/action-' + intentActionId;
             } else {
                 getActionId(INTENT_NEW_XMLID).then(id => {
-                    if (id) window.location.href = '/odoo/action-' + id;
+                    if (id) window.location.href = '/rialkg/action-' + id;
                 });
             }
         } else if (text === 'Purchase Orders') {
             e.preventDefault();
             e.stopImmediatePropagation();
             if (ordersActionId) {
-                window.location.href = '/odoo/action-' + ordersActionId;
+                window.location.href = '/rialkg/action-' + ordersActionId;
             } else {
                 getActionId(ORDERS_NEW_XMLID).then(id => {
-                    if (id) window.location.href = '/odoo/action-' + id;
+                    if (id) window.location.href = '/rialkg/action-' + id;
                 });
             }
         } else if (text === 'Purchase Invoices') {
             e.preventDefault();
             e.stopImmediatePropagation();
             if (invoicesActionId) {
-                window.location.href = '/odoo/action-' + invoicesActionId;
+                window.location.href = '/rialkg/action-' + invoicesActionId;
             } else {
                 getActionId(INVOICES_NEW_XMLID).then(id => {
-                    if (id) window.location.href = '/odoo/action-' + id;
+                    if (id) window.location.href = '/rialkg/action-' + id;
                 });
             }
         }
@@ -717,7 +717,10 @@ async function _fetchAndNavigate(xmlId) {
         else if (upper === 'PATIENTS') targetText = 'New Patient';
         else if (upper === 'ITEMS') targetText = 'New Item';
         else if (upper.includes('SPECIFICATION')) targetText = 'New Specification';
-        else if (upper.includes('REQUESTS')) targetText = 'New Asset Request';
+        else if (upper.includes('ITEM REQUEST') || upper.includes('REQUESTS')) targetText = 'New Item Request';
+        else if (upper.includes('PRE ADMISSION')) targetText = 'New Pre Admission';
+        else if (upper.includes('EMERGENCY TREATMENT')) targetText = 'New Emergency Treatment';
+        else if (upper.includes('IP PROMOTION')) targetText = 'New IP Promotion';
         else if (upper.includes('DAMAGED')) targetText = 'New Damage Record';
 
         if (!targetText) return;
@@ -739,6 +742,7 @@ async function _fetchAndNavigate(xmlId) {
         const targetNode = document.querySelector('.o_action_manager') || document.body;
         if (targetNode) {
             observer.observe(targetNode, { childList: true, subtree: true });
+            updateNewButtons();
             clearInterval(initInterval);
         }
     }, 200);

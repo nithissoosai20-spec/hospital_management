@@ -1,8 +1,10 @@
+from urllib.parse import urlparse, urlunparse
 from odoo import http, fields
 from odoo.http import request
 from odoo.addons.web.controllers.session import Session
 from odoo.addons.web.controllers.home import Home
 from odoo.addons.web.controllers.database import Database
+from odoo.addons.web.controllers.utils import is_user_internal
 from odoo.addons.mail.controllers.im_status import ImStatusController
 
 def get_user_hospital_designation(env, user):
@@ -161,6 +163,24 @@ class HospitalImStatusController(ImStatusController):
 
 class HospitalHome(Home):
 
+    @staticmethod
+    def _rewrite_odoo_url(url):
+        if not url:
+            return url
+        if url == '/odoo' or url.startswith('/odoo/') or url.startswith('/odoo?'):
+            return '/rialkg' + url[5:]
+        parsed = urlparse(url)
+        if parsed.path == '/odoo' or parsed.path.startswith('/odoo/'):
+            return urlunparse(parsed._replace(path='/rialkg' + parsed.path[5:]))
+        return url
+
+    @http.route()
+    def index(self, *args, **kw):
+        res = super().index(*args, **kw)
+        if hasattr(res, 'headers') and res.headers.get('Location'):
+            res.headers['Location'] = self._rewrite_odoo_url(res.headers['Location'])
+        return res
+
     def _login_redirect(self, uid, redirect=None):
         env_sudo = request.env['res.users'].sudo().env
         user = env_sudo['res.users'].browse(uid)
@@ -211,16 +231,33 @@ class HospitalHome(Home):
                 action_sudo = action.sudo()
                 if action_sudo._name in ('ir.actions.act_window', 'ir.actions.client'):
                     if action_sudo.path:
-                        return f"/odoo/{action_sudo.path}"
-                    return f"/odoo/action-{action_sudo.id}"
+                        return f"/rialkg/{action_sudo.path}"
+                    return f"/rialkg/action-{action_sudo.id}"
             except Exception:
                 pass
 
-        return super()._login_redirect(uid, redirect=redirect)
+        return self._rewrite_odoo_url(super()._login_redirect(uid, redirect=redirect))
 
-    @http.route()
+    @http.route([
+        '/web',
+        '/odoo',
+        '/odoo/<path:subpath>',
+        '/rialkg',
+        '/rialkg/<path:subpath>',
+        '/scoped_app/<path:subpath>',
+    ], type='http', auth="none", readonly=Home._web_client_readonly)
     def web_client(self, s_action=None, **kw):
         res = super().web_client(s_action=s_action, **kw)
+        path = request.httprequest.path or ''
+        if (
+            request.session.uid
+            and is_user_internal(request.session.uid)
+            and not kw.get('redirect')
+            and (path == '/odoo' or path.startswith('/odoo/'))
+            and getattr(res, 'status_code', None) == 200
+        ):
+            clean_query = {k: v for k, v in request.params.items() if k != 'subpath'}
+            return request.redirect_query('/rialkg' + path[5:], query=clean_query, code=303)
         if hasattr(res, 'qcontext') and res.qcontext and 'session_info' in res.qcontext and request.session.uid:
             user = request.env['res.users'].sudo().browse(request.session.uid)
             desig = get_user_hospital_designation(request.env, user)

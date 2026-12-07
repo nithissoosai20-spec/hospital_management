@@ -63,7 +63,6 @@ class HospitalStaffSelfServiceMixin(models.AbstractModel):
                 'message': f'You have successfully {status_text.lower()} at {fields.Datetime.now().strftime("%I:%M %p")}.',
                 'type': msg_type,
                 'sticky': False,
-                'next': {'type': 'ir.actions.client', 'tag': 'reload'}
             }
         }
 

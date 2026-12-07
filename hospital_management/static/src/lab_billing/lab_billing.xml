@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="hospital_management.LabBilling">
-        <div class="o_lab_billing" style="padding:8px 15px 50px 15px; background:white; min-height:calc(100vh - 60px); box-sizing:border-box; font-family:sans-serif; font-size:11px; color:#1e293b; display:flex; flex-direction:column; overflow-y:auto;">
+        <div class="o_lab_billing" style="padding:8px 15px 12px 15px; background:white; height:100%; min-height:0; box-sizing:border-box; font-family:sans-serif; font-size:11px; color:#1e293b; display:flex; flex-direction:column; overflow-y:auto;">
             
             <!-- SECTION 1: Patient Details & Admission Type -->
             <div style="margin-bottom:2px; flex-shrink:0;">
