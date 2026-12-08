@@ -164,7 +164,7 @@
                                                 </div>
                                                 <div class="col-md-4 custom-field-container">
                                                     <label for="date_of_birth" class="custom-label">Date of Birth</label>
-                                                    <field name="date_of_birth" class="w-100"/>
+                                                    <field name="date_of_birth" class="w-100" options="{'format': 'dd/MM/yyyy'}"/>
                                                 </div>
                                             </div>
                                             <div class="row g-2">
@@ -227,7 +227,10 @@
                                                     <field name="active" widget="boolean_toggle"/>
                                                 </div>
                                                 <div class="col-md-4 custom-field-container">
-                                                    <label for="password" class="custom-label">Password</label>
+                                                    <label for="password" class="custom-label">
+                                                        Password
+                                                        <i class="fa fa-info-circle text-primary ms-1" title="Min 8 chars: 1 uppercase, 1 lowercase, 1 number &amp; 1 special character" style="cursor: pointer;"/>
+                                                    </label>
                                                     <field name="password" class="w-100" password="True" required="not id"/>
                                                 </div>
                                                 <div class="col-md-5 custom-field-container">

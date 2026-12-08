@@ -575,8 +575,8 @@ else:
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
-                
-                <field name="po_id"/>
+                <field name="po_display" string="Purchase Order"/>
+                <field name="invoice_id" string="Purchase Invoice"/>
                 <field name="vendor_id"/>
                 <field name="date_received"/>
                 <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
@@ -595,8 +595,9 @@ else:
                     </div>
                     <group style="margin-left: 20px;">
                         <group>
-                            <field name="po_id"/>
-                            <field name="vendor_id"/>
+                            <field name="po_display" string="Purchase Order" readonly="1"/>
+                            <field name="invoice_id" string="Purchase Invoice" readonly="1" invisible="not invoice_id"/>
+                            <field name="vendor_id" readonly="1"/>
                         </group>
                         <group>
                             <field name="date_received"/>
@@ -609,17 +610,23 @@ else:
                                 <list editable="bottom">
                                     <field name="item_id" />
                                     <field name="requested_qty" readonly="1" force_save="1" />
-                                    <field name="approved_qty" readonly="1" force_save="1" />
+                                    <field name="approved_qty" string="Ordered Qty" readonly="1" force_save="1" />
                                     <field name="received_qty" />
                                     <field name="damaged_qty" />
+                                    <field name="good_qty" readonly="1" force_save="1" decoration-success="good_qty &gt; 0"/>
                                 </list>
                             </field>
                         </page>
                     </notebook>
-                    <div class="d-flex justify-content-end gap-2 mt-4 mb-2" style="margin-right: 20px;">
-                        <button string="Close" type="button" class="btn-secondary btn-custom-close-request"/>
-                        <button name="action_view_invoice" string="View Invoice" type="object" class="btn-secondary" invisible="state != 'done'"/>
-                        <button name="action_validate" string="Validate" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <div class="d-flex justify-content-between mt-4 mb-2" style="margin-left: 20px; margin-right: 20px;">
+                        <div>
+                            <button string="Close" type="button" class="btn-secondary btn-custom-close-request"/>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button name="action_view_invoice" string="View Invoice" type="object" class="btn-secondary" invisible="state != 'done'"/>
+                            <button name="action_go_to_payment" string="Make Payment" type="object" class="btn-success" invisible="state != 'done' or not invoice_id"/>
+                            <button name="action_validate" string="Save" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                        </div>
                     </div>
                 </sheet>
             </form>
@@ -754,7 +761,8 @@ else:
                         <group>
                             <field name="date"/>
                             <field name="source_document"/>
-                            <field name="po_id"/>
+                            <field name="invoice_id" invisible="not invoice_id"/>
+                            <field name="po_id" invisible="not po_id"/>
                             <field name="state" readonly="1"/>
                         </group>
                     </group>
@@ -763,6 +771,25 @@ else:
                     </div>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <!-- Purchase Invoice Form Inheritance for Asset Flow (Invoice -> Inward -> Payment) -->
+    <record id="view_hospital_pharmacy_purchase_invoice_form_asset_ext" model="ir.ui.view">
+        <field name="name">hospital.pharmacy.purchase.invoice.form.asset.ext</field>
+        <field name="model">hospital.pharmacy.purchase.invoice</field>
+        <field name="inherit_id" ref="hospital_management.view_hospital_pharmacy_purchase_invoice_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="inward_id" invisible="1"/>
+                <field name="inward_state" invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='action_go_to_payment']" position="before">
+                <button name="action_go_to_inward" string="Go to Inward" type="object" class="btn-primary me-2" invisible="order_type != 'asset' or state != 'successful' or not inward_id"/>
+            </xpath>
+            <xpath expr="//button[@name='action_go_to_payment']" position="attributes">
+                <attribute name="invisible">state != 'successful' or status == 'paid' or order_type == 'asset'</attribute>
+            </xpath>
         </field>
     </record>
 

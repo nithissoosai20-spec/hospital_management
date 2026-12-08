@@ -22,6 +22,37 @@ class HospitalPharmacyBill(models.Model):
         string='Patient',
         ondelete='restrict',
     )
+    patient_advance_balance = fields.Float(
+        related='patient_id.ip_advance_balance',
+        string='IP Advance Balance (₹)',
+        readonly=True,
+    )
+    paid_via_ip_advance = fields.Boolean(string='Paid via IP Advance', default=False, readonly=True)
+
+    def action_pay_ip_advance(self):
+        self.ensure_one()
+        if not self.patient_id:
+            raise UserError('Please select a Patient first.')
+        if self.total_amount <= 0:
+            raise UserError('Bill total must be greater than 0.')
+        if self.patient_id.ip_advance_balance < self.total_amount:
+            raise UserError(
+                f'Insufficient IP Advance Balance! Available: ₹{self.patient_id.ip_advance_balance:.2f}, '
+                f'Required: ₹{self.total_amount:.2f}. Please ask the patient to pay the difference.'
+            )
+        self.patient_id.sudo().ip_advance_balance -= self.total_amount
+        self.paid_via_ip_advance = True
+        self.state = 'paid'
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': 'Paid via IP Advance',
+                'message': f'₹{self.total_amount:.2f} deducted. Remaining IP Advance Balance: ₹{self.patient_id.ip_advance_balance:.2f}',
+                'type': 'success',
+                'sticky': False,
+            },
+        }
 
     appointment_id = fields.Many2one(
         'hospital.appointment',

@@ -84,25 +84,43 @@
                             </div>
                             
                             <div class="row mt-3 p-3 bg-light rounded border">
-                                <div class="col-md-4 text-center border-end" invisible="invoice_status != 'partial'">
+                                <div class="col text-center border-end" invisible="not invoice_id">
+                                    <label for="invoice_total" class="custom-label" style="color:#1e3a8a;">Invoice Total</label>
+                                    <div class="fs-5 fw-bold" style="color:#1e3a8a;"><field name="invoice_total" readonly="1"/></div>
+                                </div>
+                                <div class="col text-center border-end" invisible="invoice_status != 'partial'">
                                     <label for="invoice_paid_amount" class="custom-label" style="color:#64748b;">Already Paid</label>
                                     <div class="fs-5 fw-bold" style="color:#64748b;"><field name="invoice_paid_amount" readonly="1"/></div>
                                 </div>
-                                <div class="col-md-4 text-center border-end">
+                                <div class="col text-center border-end">
                                     <label for="invoice_balance" class="custom-label text-danger">Pending Balance</label>
                                     <div class="fs-5 fw-bold text-danger"><field name="invoice_balance" readonly="1"/></div>
                                 </div>
-                                <div class="col-md-4 text-center">
+                                <div class="col text-center" invisible="state == 'done'">
                                     <label for="amount" class="custom-label text-success">Amount Paid *</label>
-                                    <div class="fs-4 fw-bold text-success"><field name="amount" readonly="invoice_status == 'paid'"/></div>
+                                    <div class="fs-4 fw-bold text-success"><field name="amount" readonly="state == 'done'"/></div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    <div class="mt-4" invisible="not invoice_id">
+                        <div class="custom-section-title">3. Payment History</div>
+                        <field name="invoice_payment_ids" readonly="1">
+                            <list no_open="1">
+                                <field name="name" string="Payment Ref"/>
+                                <field name="create_date" string="Date &amp; Time"/>
+                                <field name="payment_method" string="Method"/>
+                                <field name="amount" string="Amount Paid" sum="Total Paid"/>
+                                <field name="state" string="Status" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+                            </list>
+                        </field>
+                    </div>
                     
                     <div class="d-flex justify-content-end mt-4 gap-3">
                         <a href="#" role="button" class="btn btn-secondary btn-lg btn-custom-close-pay">Close</a>
-                        <button name="action_confirm" string="Confirm Payment" type="object" class="btn-success btn-lg" invisible="invoice_status == 'paid'"/>
+                        <button name="action_confirm" string="Confirm Payment" type="object" class="btn-success btn-lg" invisible="state == 'done'"/>
+                        <button name="action_pay_remaining" string="Pay Remaining" type="object" class="btn-primary btn-lg" invisible="state != 'done' or invoice_balance &lt;= 0"/>
                         <field name="state" invisible="1"/>
                         <field name="invoice_status" invisible="1"/>
                     </div>

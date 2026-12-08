@@ -5,32 +5,42 @@
         <field name="model">hr.expense</field>
         <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
         <field name="arch" type="xml">
-            <!-- Hide Manager, Product Category dropdown, Taxes/GST, and Currency Rate -->
-            <xpath expr="//field[@name='manager_id']" position="attributes">
-                <attribute name="invisible">1</attribute>
+            <xpath expr="//sheet" position="replace">
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="product_id" invisible="1"/>
+                    <field name="tax_ids" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="name" string="Description" placeholder="e.g. Lunch, Travel..."/>
+                            <field name="x_category_text" string="Category" placeholder="Enter category..."/>
+                            <field name="x_total_amount" string="Total (₹)" placeholder="0.00"/>
+                        </group>
+                        <group>
+                            <field name="date" string="Expense Date"/>
+                            <field name="employee_id" string="Employee" options="{'no_open': True, 'no_create': True}"/>
+                            <field name="payment_mode" string="Paid By" widget="radio"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" string="Notes" placeholder="Notes..."/>
+                    </group>
+                </sheet>
             </xpath>
+        </field>
+    </record>
+
+    <record id="hr_expense_split_view_inherit_text_category" model="ir.ui.view">
+        <field name="name">hr.expense.split.wizard.form.text.category</field>
+        <field name="model">hr.expense.split.wizard</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_split"/>
+        <field name="arch" type="xml">
             <xpath expr="//field[@name='product_id']" position="attributes">
-                <attribute name="invisible">1</attribute>
+                <attribute name="column_invisible">1</attribute>
             </xpath>
-            <xpath expr="//field[@name='tax_ids']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
-            <xpath expr="//label[@for='tax_ids']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
-
-            <!-- Add plain text Category with proper label -->
             <xpath expr="//field[@name='product_id']" position="after">
-                <field name="x_category_text" string="Category" placeholder="Enter category..." class="w-100"/>
-            </xpath>
-
-            <!-- Make Total cleanly editable in INR -->
-            <xpath expr="//field[@name='total_amount_currency']" position="attributes">
-                <attribute name="readonly">0</attribute>
-                <attribute name="class">w-100</attribute>
-            </xpath>
-            <xpath expr="//field[@name='currency_id']" position="attributes">
-                <attribute name="invisible">1</attribute>
+                <field name="x_category_text" string="Category" placeholder="Enter category..."/>
             </xpath>
         </field>
     </record>

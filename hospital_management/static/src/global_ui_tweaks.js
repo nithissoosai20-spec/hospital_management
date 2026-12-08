@@ -862,4 +862,26 @@ async function _fetchAndNavigate(xmlId) {
         }
     }, 200);
 
+    // Clear 0 / 0.00 on focus in all Denomination & Online Paid Amount inputs
+    document.addEventListener('focusin', (ev) => {
+        const el = ev.target;
+        if (!el || el.tagName !== 'INPUT') return;
+        const form = el.closest('.o_form_view');
+        if (!form || !form.querySelector('[name="online_paid_amount"]')) return;
+        const val = (el.value || '').trim();
+        if (val === '0' || val === '0.00' || val === '0.0') {
+            el.dataset._wasZero = val;
+            el.value = '';
+        }
+    }, true);
+
+    document.addEventListener('focusout', (ev) => {
+        const el = ev.target;
+        if (!el || el.tagName !== 'INPUT') return;
+        if (el.dataset._wasZero !== undefined && (el.value || '').trim() === '') {
+            el.value = el.dataset._wasZero;
+            delete el.dataset._wasZero;
+        }
+    }, true);
+
 })();

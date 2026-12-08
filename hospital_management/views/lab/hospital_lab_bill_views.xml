@@ -51,6 +51,7 @@
             <form class="lab_bill_form">
                 <header>
                     <button name="action_collect_payment" string="Collect Payment" type="object" class="btn btn-success" invisible="state == 'paid'"/>
+                    <button name="action_pay_ip_advance" string="Pay via IP Advance" type="object" class="btn btn-warning text-dark fw-bold" invisible="state == 'paid' or admission_type != 'with_admission' or not patient_id"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,held,paid"/>
                 </header>
                 <sheet>
@@ -67,6 +68,7 @@
                                 <field name="admission_type" widget="radio" readonly="state == 'paid'"/>
                                 <field name="patient_id" invisible="admission_type != 'with_admission'" readonly="state == 'paid'"/>
                                 <field name="patient_id_display" invisible="admission_type != 'with_admission'"/>
+                                <field name="patient_advance_balance" readonly="1" invisible="admission_type != 'with_admission' or not patient_id"/>
                                 <field name="walkin_name" invisible="admission_type == 'with_admission'" readonly="state == 'paid'"/>
                                 <field name="walkin_phone" invisible="admission_type == 'with_admission'" readonly="state == 'paid'"/>
                                 <field name="walkin_gender" invisible="admission_type == 'with_admission'" readonly="state == 'paid'"/>

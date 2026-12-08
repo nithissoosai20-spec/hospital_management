@@ -72,10 +72,17 @@ class HospitalStaffSelfServiceMixin(models.AbstractModel):
                 rec.my_leave_state = 'none'
                 rec.my_leave_status_text = False
 
-    def action_toggle_attendance(self):
+    def _get_or_create_employee(self):
         emp = self.env['hr.employee'].sudo().search([('user_id', '=', self.env.user.id)], limit=1)
         if not emp:
-            raise ValidationError("No HR Employee record linked to your user account. Please contact Administrator.")
+            emp = self.env['hr.employee'].sudo().create({
+                'name': self.env.user.name,
+                'user_id': self.env.user.id,
+            })
+        return emp
+
+    def action_toggle_attendance(self):
+        emp = self._get_or_create_employee()
 
         emp.sudo()._attendance_action_change()
         now_checked_in = emp.sudo().attendance_state == 'checked_in'
@@ -101,7 +108,7 @@ class HospitalStaffSelfServiceMixin(models.AbstractModel):
         }
 
     def action_request_leave(self):
-        emp = self.env['hr.employee'].sudo().search([('user_id', '=', self.env.user.id)], limit=1)
+        emp = self._get_or_create_employee()
         return {
             'name': 'Apply for Leave',
             'type': 'ir.actions.act_window',
@@ -114,7 +121,7 @@ class HospitalStaffSelfServiceMixin(models.AbstractModel):
         }
 
     def action_submit_expense(self):
-        emp = self.env['hr.employee'].sudo().search([('user_id', '=', self.env.user.id)], limit=1)
+        emp = self._get_or_create_employee()
         return {
             'name': 'Submit Expense Claim',
             'type': 'ir.actions.act_window',

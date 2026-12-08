@@ -33,7 +33,7 @@
                         <field name="owner_user_id" string="Assigned To (User)" domain="[]"/>
                         <field name="assign_date" string="Date Assigned"/>
                         <field name="maintenance_team_id" string="Maintenance Team"/>
-                        <field name="technician_user_id" string="Default Technician"/>
+                        <field name="default_technician" string="Default Technician" placeholder="e.g. Ramesh (External)"/>
                     </group>
                 </group>
             </xpath>
@@ -148,7 +148,7 @@
                 </notebook>
                 <div class="d-flex justify-content-end gap-2 mt-4 mb-2" style="margin-right: 20px;">
                     <button string="Clear" name="action_custom_clear" type="object" class="btn-secondary"/>
-                    <button string="Cancel" name="action_custom_cancel" type="object" class="btn-secondary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
                     <button string="Save" name="action_custom_save" type="object" class="btn-primary"/>
                 </div>
 
@@ -190,6 +190,9 @@
             </xpath>
             <xpath expr="//field[@name='department_id']" position="attributes">
                 <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='technician_user_id']" position="replace">
+                <field name="default_technician" string="Technician"/>
             </xpath>
         </field>
     </record>

@@ -31,6 +31,7 @@ class MaintenanceEquipment(models.Model):
     # 1. Product Specs
     specs = fields.Text(string='Specifications')
     make = fields.Char(string='Make / Manufacturer')
+    default_technician = fields.Char(string='Default Technician')
 
     # 2. Purchase & Vendor
     purchase_date = fields.Date(string='Date of Purchase')

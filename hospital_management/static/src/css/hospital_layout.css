@@ -1479,6 +1479,12 @@ span.has-border {
     display: none !important;
 }
 
+/* Ensure form views have enough bottom space so Save/Cancel buttons are never clipped by the footer */
+.o_form_view .o_form_sheet_bg,
+.o_form_view .o_form_sheet {
+    padding-bottom: 65px !important;
+}
+
 
 
 

@@ -16,13 +16,16 @@ class HospitalPharmacyPayment(models.Model):
     
     @api.onchange('invoice_id')
     def _onchange_invoice_id(self):
-        if self.invoice_id and self.invoice_id.order_type:
-            self.order_type = self.invoice_id.order_type
+        if self.invoice_id:
+            if self.invoice_id.order_type:
+                self.order_type = self.invoice_id.order_type
+            self.amount = self.invoice_id.balance_amount
     
     invoice_total = fields.Float(string='Invoice Total', related='invoice_id.total_amount', store=True)
     invoice_balance = fields.Float(string='Pending Balance', related='invoice_id.balance_amount', store=True)
     invoice_status = fields.Selection(string='Invoice Status', related='invoice_id.status', store=True)
     invoice_paid_amount = fields.Float(string='Already Paid', related='invoice_id.paid_amount', store=True)
+    invoice_payment_ids = fields.One2many(related='invoice_id.payment_ids', string='Payment History', readonly=True)
 
     
     date = fields.Date(string='Payment Date', default=fields.Date.context_today, required=True)
@@ -51,6 +54,23 @@ class HospitalPharmacyPayment(models.Model):
         for rec in self:
             rec.state = 'done'
         return {'type': 'ir.actions.client', 'tag': 'reload'}
+
+    def action_pay_remaining(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Pay Remaining Balance',
+            'res_model': 'hospital.pharmacy.payment',
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {
+                'default_vendor_id': self.vendor_id.id,
+                'default_invoice_id': self.invoice_id.id,
+                'default_order_type': self.order_type,
+                'default_amount': self.invoice_balance,
+                'default_reference': f'Payment for {self.invoice_id.name}' if self.invoice_id else '',
+            },
+        }
             
     def action_draft(self):
         for rec in self:

@@ -11,6 +11,7 @@ class HospitalPatient(models.Model):
         string='Full Name',
         required=True
     )
+    ip_advance_balance = fields.Float(string='IP Advance Balance (₹)', default=0.0)
 
 
     last_appointment_time = fields.Datetime(

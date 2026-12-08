@@ -154,6 +154,30 @@ class HospitalEmergencyTreatment(models.Model):
         string='Emergency Care & Procedures Given'
     )
 
+    advance_payment_mode = fields.Selection([
+        ('none', 'No Advance'),
+        ('cash', 'Cash'),
+        ('online', 'Online / UPI'),
+        ('both', 'Cash + Online'),
+    ], string='Advance Payment Mode', default='none')
+    advance_cash_amount = fields.Float(string='Cash Paid (₹)', default=0.0)
+    advance_online_amount = fields.Float(string='Online Paid (₹)', default=0.0)
+    advance_amount = fields.Float(string='Advance Amount (₹)', compute='_compute_advance_amount', store=True, readonly=False)
+    advance_credited = fields.Boolean(string='Advance Credited', default=False, copy=False)
+    patient_advance_balance = fields.Float(related='patient_id.ip_advance_balance', string='Current IP Advance Balance (₹)', readonly=True)
+
+    @api.depends('advance_payment_mode', 'advance_cash_amount', 'advance_online_amount')
+    def _compute_advance_amount(self):
+        for rec in self:
+            if rec.advance_payment_mode == 'cash':
+                rec.advance_amount = rec.advance_cash_amount
+            elif rec.advance_payment_mode == 'online':
+                rec.advance_amount = rec.advance_online_amount
+            elif rec.advance_payment_mode == 'both':
+                rec.advance_amount = rec.advance_cash_amount + rec.advance_online_amount
+            else:
+                rec.advance_amount = 0.0
+
     # ---------------------------------------------------------
     # WORKFLOW STATUS (From Mentor Diagram)
     # ---------------------------------------------------------
@@ -249,6 +273,9 @@ class HospitalEmergencyTreatment(models.Model):
         self.ensure_one()
         if not self.patient_name or not self.patient_name.strip():
             raise ValidationError(_("Please enter Patient Name before saving."))
+        if self.advance_amount > 0 and not self.advance_credited and self.patient_id:
+            self.patient_id.sudo().ip_advance_balance += self.advance_amount
+            self.advance_credited = True
         action = self.env['ir.actions.act_window']._for_xml_id('hospital_management.action_hospital_emergency_treatment')
         action['target'] = 'main'
         return {

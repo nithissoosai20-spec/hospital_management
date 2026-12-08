@@ -41,6 +41,23 @@ class HrAttendance(models.Model):
         store=True,
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        today = fields.Date.context_today(self)
+        for vals in vals_list:
+            emp_id = vals.get('employee_id')
+            if emp_id:
+                check_in_date = fields.Datetime.to_datetime(vals['check_in']).date() if vals.get('check_in') else today
+                approved_leave = self.env['hr.leave'].sudo().search([
+                    ('employee_id', '=', emp_id),
+                    ('state', '=', 'validate'),
+                    ('request_date_from', '<=', check_in_date),
+                    ('request_date_to', '>=', check_in_date),
+                ], limit=1)
+                if approved_leave:
+                    raise ValidationError("You are on approved leave today. Please contact HR to update your leave before clocking in.")
+        return super().create(vals_list)
+
     def write(self, vals):
         if 'employee_id' in vals and not self.env.su:
             for rec in self:

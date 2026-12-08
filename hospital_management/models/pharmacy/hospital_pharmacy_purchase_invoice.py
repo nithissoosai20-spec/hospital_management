@@ -32,7 +32,7 @@ class HospitalPharmacyPurchaseInvoice(models.Model):
     discount_amount = fields.Float(string='Discount Amount', default=0.0)
     gst_amount = fields.Float(string='GST Amount', compute='_compute_totals', store=True, readonly=False)
     other_charges = fields.Float(string='Other Charges')
-    round_off = fields.Float(string='Round Off')
+    round_off = fields.Float(string='Round Off', compute='_compute_totals', store=True, readonly=True)
     
     total_amount = fields.Float(string='Total Amount', compute='_compute_totals', store=True, readonly=False)
     payment_ids = fields.One2many('hospital.pharmacy.payment', 'invoice_id', string='Payments')
@@ -70,7 +70,7 @@ class HospitalPharmacyPurchaseInvoice(models.Model):
             done_payments = rec.payment_ids.filtered(lambda p: p.state == 'done')
             rec.paid_amount = sum(done_payments.mapped('amount'))
 
-    @api.depends('line_ids.amount', 'line_ids.qty', 'other_charges', 'round_off', 'discount_amount', 'paid_amount', 'line_ids.discount_val', 'line_ids.cgst_val', 'line_ids.sgst_val', 'line_ids.igst_val', 'line_ids.taxable_val')
+    @api.depends('line_ids.amount', 'line_ids.qty', 'other_charges', 'discount_amount', 'paid_amount', 'line_ids.discount_val', 'line_ids.cgst_val', 'line_ids.sgst_val', 'line_ids.igst_val', 'line_ids.taxable_val')
     def _compute_totals(self):
         for rec in self:
             rec.total_items = sum(rec.line_ids.mapped('qty'))
@@ -78,9 +78,42 @@ class HospitalPharmacyPurchaseInvoice(models.Model):
             rec.gst_amount = sum(rec.line_ids.mapped('cgst_val')) + sum(rec.line_ids.mapped('sgst_val')) + sum(rec.line_ids.mapped('igst_val'))
             
             lines_total = sum(rec.line_ids.mapped('amount'))
-            
-            rec.total_amount = lines_total - rec.discount_amount + rec.other_charges + rec.round_off
+            raw_total = lines_total - rec.discount_amount + rec.other_charges
+            rounded_total = round(raw_total)
+            rec.round_off = round(rounded_total - raw_total, 2)
+            rec.total_amount = rounded_total
             rec.balance_amount = rec.total_amount - rec.paid_amount
+
+    def action_go_to_payment(self):
+        self.ensure_one()
+        draft_payment = self.env['hospital.pharmacy.payment'].search([
+            ('invoice_id', '=', self.id),
+            ('state', '=', 'draft'),
+        ], limit=1)
+        if draft_payment:
+            draft_payment.amount = self.balance_amount or self.total_amount
+            return {
+                'type': 'ir.actions.act_window',
+                'name': 'Make Payment',
+                'res_model': 'hospital.pharmacy.payment',
+                'res_id': draft_payment.id,
+                'view_mode': 'form',
+                'target': 'current',
+            }
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Make Payment',
+            'res_model': 'hospital.pharmacy.payment',
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {
+                'default_vendor_id': self.supplier_id.id,
+                'default_invoice_id': self.id,
+                'default_order_type': self.order_type,
+                'default_amount': self.balance_amount or self.total_amount,
+                'default_reference': f'Payment for {self.name}',
+            },
+        }
 
     @api.depends('total_amount', 'paid_amount')
     def _compute_status(self):
