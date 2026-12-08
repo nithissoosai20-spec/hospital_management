@@ -722,6 +722,10 @@ class HospitalUser(models.Model):
             job = HrJob.create(vals)
         return job.id
 
+    @api.model
+    def _sync_all_hr_employees(self):
+        self.sudo().search([('active', '=', True)])._sync_hr_employee()
+
     def _sync_hr_employee(self):
         HrEmployee = self.env['hr.employee'].sudo()
         for rec in self:

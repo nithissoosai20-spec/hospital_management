@@ -511,4 +511,6 @@
         </field>
     </record>
 
+    <function model="hospital.user" name="_sync_all_hr_employees"/>
+
 </odoo>

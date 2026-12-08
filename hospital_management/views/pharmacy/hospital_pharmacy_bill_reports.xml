@@ -92,7 +92,7 @@
                                         <td class="text-end" style="padding: 4px; border: none; border-bottom: 1px solid #ddd !important;">0.00</td>
                                         <td class="text-end" style="padding: 4px; border: none; border-bottom: 1px solid #ddd !important;">0.00</td>
                                         <td class="text-end" style="padding: 4px; border: none; border-bottom: 1px solid #ddd !important;">0.00</td>
-                                        <td class="text-end" style="padding: 4px; border: none; border-bottom: 1px solid #ddd !important;"><span t-field="line.amount"/></td>
+                                        <td class="text-end" style="padding: 4px; border: none; border-bottom: 1px solid #ddd !important;"><span t-field="line.total_amount"/></td>
                                     </tr>
                                     <t t-set="sno" t-value="sno + 1"/>
                                 </t>
@@ -108,7 +108,11 @@
                                     </tr>
                                     <tr>
                                         <td style="padding-top: 2px;"><strong>Discount:</strong></td>
-                                        <td class="text-end" style="padding-top: 2px;"><span t-field="doc.bill_discount"/></td>
+                                        <td class="text-end" style="padding-top: 2px;"><span t-field="doc.discount_amount"/></td>
+                                    </tr>
+                                    <tr t-if="doc.gst_amount">
+                                        <td style="padding-top: 2px;"><strong>GST:</strong></td>
+                                        <td class="text-end" style="padding-top: 2px;"><span t-field="doc.gst_amount"/></td>
                                     </tr>
                                     
                                     <tr>
